@@ -4,6 +4,9 @@
   <!-- import macros -->
   <xacro:include filename="$(find ur_description)/urdf/ur_macro.xacro"/>
   <xacro:include filename="$(find dextivr_hande_description)/urdf/dextivr_hande.xacro"/>
+  <!-- ros2 control include -->
+  <xacro:include filename="$(find ur_robot_driver)/urdf/ur.ros2_control.xacro" />
+  <xacro:include filename="$(find ur_description)/urdf/inc/ur_transmissions.xacro" />
 
   <!-- trying to reuse ur control launch files. So cannot pass in any additional args to the xacro.-->
 
@@ -34,15 +37,26 @@
       kinematics_parameters_file="$(find chonkur_description)/config/calibrated_kinematics.yaml"
       physical_parameters_file="$(find ur_description)/config/ur10e/physical_parameters.yaml"
       visual_parameters_file="$(find ur_description)/config/ur10e/visual_parameters.yaml"
-      transmission_hw_interface="hardware_interface/PositionJointInterface"
       safety_limits="false"
       safety_pos_margin="0.15"
       safety_k_position="20"
-      use_fake_hardware="${use_fake_hardware}"
-      fake_sensor_commands="false"
+      >
+      <origin xyz="0 0 0" rpy="0 0 0" />          <!-- position robot in the world -->
+    </xacro:ur_robot>
+
+    <!-- ros2 control instance -->
+    <!--
       sim_gazebo="${sim_gazebo}"
       sim_ignition="${sim_ignition}"
       generate_ros2_control_tag="${generate_ros2_control_tag}"
+    -->
+    <xacro:ur_ros2_control
+      name="${ros2_control_name}"
+      tf_prefix="${tf_prefix}"
+      kinematics_parameters_file="$(find chonkur_description)/config/calibrated_kinematics.yaml"
+      transmission_hw_interface="hardware_interface/PositionJointInterface"
+      use_mock_hardware="${use_fake_hardware}"
+      mock_sensor_commands="false"
       headless_mode="${headless_mode}"
       initial_positions="${xacro.load_yaml(initial_positions_file)}"
       use_tool_communication="false"
@@ -52,7 +66,7 @@
       tool_stop_bits="1"
       tool_rx_idle_chars="1.5"
       tool_tx_idle_chars="3.5"
-      tool_device_name="/tmp/ttyUR"
+      tool_device_name=""
       tool_tcp_port="54321"
       robot_ip="${chonkur_ip}"
       script_filename="$(find ur_client_library)/resources/external_control.urscript"
@@ -60,9 +74,7 @@
       input_recipe_filename="$(find ur_robot_driver)/resources/rtde_input_recipe.txt"
       reverse_ip="0.0.0.0"
       script_command_port="50004"
-      >
-      <origin xyz="0 0 0" rpy="0 0 0" />          <!-- position robot in the world -->
-    </xacro:ur_robot>
+    />
 
     <xacro:if value="${sim_gazebo}">
       <!-- Gazebo plugins -->
@@ -80,7 +92,7 @@
       <gazebo reference="world">
       </gazebo>
       <gazebo>
-        <plugin filename="libign_ros2_control-system.so" name="ign_ros2_control::IgnitionROS2ControlPlugin">
+        <plugin filename="gz_ros2_control-system.so" name="gz_ros2_control::GazeboSimROS2ControlPlugin">
           <parameters>$(arg simulation_controllers)</parameters>
           <controller_manager_node_name>${tf_prefix}controller_manager</controller_manager_node_name>
         </plugin>

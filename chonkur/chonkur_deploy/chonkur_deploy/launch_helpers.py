@@ -51,8 +51,8 @@ def spawn_controller(
             controller_manager_name,
             "--controller-manager-timeout",
             str(timeout),
-            "--namespace",
-            namespace,
+#            "--namespace",
+#            namespace,
             controller_name,
         ]
         + inactive_flags,
